@@ -103,7 +103,8 @@ export class MenuScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: '800', color: '#d8ffe4'
     });
 
-    this.captainGroup.add([panel, port, title, name, role, spec, stats]);
+    const badge = this.add.image(476, 651, 'icon_captain').setDisplaySize(48, 48);
+    this.captainGroup.add([panel, port, title, name, role, spec, stats, badge]);
   }
 
   startMatch(mode = 'quick') {
@@ -225,6 +226,7 @@ export class MenuScene extends Phaser.Scene {
 
   openCareerModal() {
     const c = this.createModalShell('DÜNYA ŞAMPİYONLUĞU KARİYERİ (15 AŞAMA)');
+    c.add(this.add.image(1455, 148, 'icon_trophy').setDisplaySize(55, 55));
     CAREER_STAGES.slice(0, 12).forEach((st, idx) => {
       const col = idx % 3;
       const row = Math.floor(idx / 3);
@@ -250,23 +252,35 @@ export class MenuScene extends Phaser.Scene {
     });
   }
 
-  openSkillsModal() {
-    const c = this.createModalShell('50 ÖZEL ŞUT KOLEKSİYONU');
-    const shots = Object.values(SPECIAL_SHOTS).slice(0, 20);
-    shots.forEach((sh, idx) => {
-      const col = idx % 4;
-      const row = Math.floor(idx / 4);
-      const sx = 395 + col * 370;
-      const sy = 265 + row * 135;
-      const card = this.add.rectangle(sx, sy, 348, 118, 0x142c52).setStrokeStyle(2, sh.color || 0x55aaff);
-      const t1 = this.add.text(sx - 158, sy - 44, sh.name, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '20px', fontStyle: '900', color: '#ffd966'
+  openSkillsModal(page = 0) {
+    const all = Object.values(SPECIAL_SHOTS);
+    const perPage = 16;
+    const pages = Math.ceil(all.length / perPage);
+    page = Math.max(0, Math.min(pages - 1, page));
+    const c = this.createModalShell(`${all.length} ÖZEL ŞUT KOLEKSİYONU`);
+    c.add(this.add.image(1458, 148, 'icon_energy').setDisplaySize(52, 52));
+    all.slice(page * perPage, (page + 1) * perPage).forEach((sh, idx) => {
+      const sx = 395 + (idx % 4) * 370;
+      const sy = 285 + Math.floor(idx / 4) * 158;
+      const card = this.add.rectangle(sx, sy, 348, 144, 0x142c52).setStrokeStyle(2, sh.color || 0x55aaff);
+      const art = this.add.image(sx - 124, sy, sh.ballSprite || 'special_crescent').setDisplaySize(91, 91);
+      const t1 = this.add.text(sx - 75, sy - 52, sh.name, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '19px', fontStyle: '900', color: '#ffd966', wordWrap: { width: 237 }
       });
-      const t2 = this.add.text(sx - 158, sy - 14, sh.desc, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#d8ebff', wordWrap: { width: 316 }
+      const t2 = this.add.text(sx - 75, sy - 5, sh.desc, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#d8ebff', wordWrap: { width: 235 }
       });
-      c.add([card, t1, t2]);
+      c.add([card, art, t1, t2]);
     });
+    const pageBtn=(x,label,target) => {
+      const btn=this.add.image(x, 925, 'btn_blue').setDisplaySize(190,56).setInteractive({useHandCursor:true});
+      const txt=this.add.text(x,925,label,{fontFamily:'system-ui',fontSize:'22px',fontStyle:'900',color:'#fff'}).setOrigin(.5);
+      btn.on('pointerdown',()=>{Audio.play('click');this.openSkillsModal(target);});
+      c.add([btn,txt]);
+    };
+    if(page>0) pageBtn(700,'‹ Önceki',page-1);
+    if(page<pages-1) pageBtn(1220,'Sonraki ›',page+1);
+    c.add(this.add.text(960,925,`${page+1} / ${pages}`,{fontFamily:'system-ui',fontSize:'24px',color:'#ffd966',fontStyle:'900'}).setOrigin(.5));
   }
 
   openEquipmentModal() {
@@ -287,9 +301,7 @@ export class MenuScene extends Phaser.Scene {
       const rar = this.add.text(ix, iy - 52, item.rarity, {
         fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontStyle: '800', color: '#ffd24c'
       }).setOrigin(0.5);
-      if (item.sprite) {
-        c.add(this.add.image(ix, iy + 6, item.sprite).setScale(0.65));
-      }
+      const itemArt = item.sprite || (item.category === 'cleat' ? 'icon_cleat' : null);
       const desc = this.add.text(ix, iy + 66, item.desc, {
         fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#cce6ff', align: 'center', wordWrap: { width: 300 }
       }).setOrigin(0.5);
@@ -313,12 +325,15 @@ export class MenuScene extends Phaser.Scene {
           this.openEquipmentModal();
         }
       });
-      c.add([card, title, rar, desc, status]);
+      c.add(card);
+      if (itemArt) c.add(this.add.image(ix, iy + 6, itemArt).setDisplaySize(80, 80));
+      c.add([title, rar, desc, status]);
     });
   }
 
   openSettingsModal() {
     const c = this.createModalShell('OYUN AYARLARI');
+    c.add(this.add.image(1450, 148, 'icon_weather').setDisplaySize(54, 54));
     const rows = [
       {
         label: 'Devre Süresi',

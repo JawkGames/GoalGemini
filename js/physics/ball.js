@@ -2,6 +2,10 @@ import { GAME_CONFIG } from '../config.js';
 import { World25D } from './world25d.js';
 import { Audio } from '../audio.js';
 
+const DIRECTIONAL_ART = new Set(['special_crescent', 'special_fish', 'special_banana', 'special_lightning',
+  'special_meteor', 'special_rocket', 'special_wolf', 'special_rainbow', 'special_eagle']);
+const DIRECTIONAL_VFX = new Set(['vfx_fire', 'vfx_meteor', 'vfx_dust']);
+
 export class Ball25D {
   constructor(scene, ballKey = 'ball_classic') {
     this.scene = scene;
@@ -34,7 +38,8 @@ export class Ball25D {
     // VFX aura behind ball during special shots
     this.vfxSprite = scene.add.image(this.x, this.y, 'vfx_fire').setOrigin(0.5, 0.5);
     this.vfxSprite.setVisible(false);
-    this.vfxSprite.setBlendMode(Phaser.BlendModes.ADD);
+    // The new rendered effects have real luminous alpha; normal blending
+    // preserves their authored hues and avoids an overexposed white blob.
 
     // Main 2D ball sprite (transforms into special_* sprite during special shots!)
     this.sprite = scene.add.image(this.x, this.y, ballKey).setOrigin(0.5, 0.5);
@@ -70,7 +75,7 @@ export class Ball25D {
   clearSpecial() {
     this.specialShot = null;
     this.specialTimer = 0;
-    this.vfxSprite.setVisible(false);
+    this.vfxSprite.setVisible(false).setAlpha(1).setFlipX(false).setRotation(0);
     this.sprite.setTexture(this.defaultBallKey);
     this.sprite.setAlpha(1);
     this.sprite.setFlipX(false);
@@ -102,8 +107,7 @@ export class Ball25D {
       this.sprite.setScale(this.specialScale);
 
       this.vfxSprite.setTexture(specialShotDef.vfx || 'vfx_fire');
-      this.vfxSprite.setVisible(true);
-      this.vfxSprite.setTint(specialShotDef.color || 0xffffff);
+      this.vfxSprite.setVisible(true).setAlpha(1).setRotation(0).clearTint();
 
       if (specialShotDef.lobZ) this.vz = Math.max(this.vz, specialShotDef.lobZ);
       if (specialShotDef.curveY) this.spinY = specialShotDef.curveY * (vx >= 0 ? 1 : -1);
@@ -327,11 +331,13 @@ export class Ball25D {
     this.sprite.setPosition(proj.sx, proj.sy);
     this.sprite.setDepth(proj.depth + 6);
 
-    if (this.specialShot && this.specialShot.directionalSprite) {
+    if (this.specialShot && (this.specialShot.directionalSprite || DIRECTIONAL_ART.has(this.sprite.texture.key))) {
       // Orient directional projectiles (fish, rocket, eagle, wolf, crescent, lightning) toward velocity!
       this.sprite.setFlipX(this.vx < 0);
       const pitchAng = Math.atan2(-this.vz * 0.35 + this.vy * 0.35, Math.abs(this.vx) + 120);
-      this.sprite.rotation = (this.vx < 0 ? -1 : 1) * Math.max(-0.55, Math.min(0.55, pitchAng));
+      if (!(this.specialShot.stallThenCurve && this.specialTimer > 0.16 && this.specialTimer < 0.56)) {
+        this.sprite.rotation = (this.vx < 0 ? -1 : 1) * Math.max(-0.55, Math.min(0.55, pitchAng));
+      }
     } else {
       this.sprite.setFlipX(false);
       const speed = Math.hypot(this.vx, this.vy);
@@ -348,8 +354,14 @@ export class Ball25D {
     if (this.vfxSprite.visible) {
       this.vfxSprite.setPosition(proj.sx - Math.sign(this.vx || 1) * 14, proj.sy);
       this.vfxSprite.setDepth(proj.depth + 5);
-      this.vfxSprite.rotation += dt * 9;
-      const pulse = 0.72 + Math.sin(this.specialTimer * 24) * 0.14;
+      if (DIRECTIONAL_VFX.has(this.vfxSprite.texture.key)) {
+        this.vfxSprite.setFlipX(this.vx < 0);
+        this.vfxSprite.rotation = this.sprite.rotation;
+      } else {
+        this.vfxSprite.setFlipX(false);
+        this.vfxSprite.rotation += dt * 3.6;
+      }
+      const pulse = 0.64 + Math.sin(this.specialTimer * 18) * 0.09;
       this.vfxSprite.setScale(pulse * proj.scale);
     }
 
@@ -360,6 +372,7 @@ export class Ball25D {
       c.setPosition(proj.sx - 18, proj.sy + offsetY);
       c.setDepth(proj.depth + 4);
       c.rotation = this.sprite.rotation;
+      c.setFlipX(this.sprite.flipX);
     }
   }
 }

@@ -14,3 +14,11 @@
   - Dinamik hava durumu motoru ve özel şut etkileşimleri.
   - 3 modlu ses düğmesi (Müzik+Efekt / Sadece Efekt / Sessiz), Türkçe oyuncu seslendirmeleri/efektleri, tarayıcıya özel sağ üst tam ekran düğmesi (`O` tuşu).
   - Klasik yükleme ekranı (kapak resmi siyah-beyazdan soldan sağa renklenerek dolar).
+
+## v1.0.1 — Üretilmiş maç görselleri (31 Aralık 2026)
+- 12 özel şut dönüşümü, 9 maç VFX'i, 9 arayüz ikonu ve 3 kale ağı durumu, gerçek alfa kanallı orijinal 3D-cartoon görsel setlerinden kesilerek kullanılır. Mevcut çelik kalkan (13. şut görseli) ve diğer mevcut varlıklar korunmuştur.
+- Görsel kaynaklar: `art/generated/{special-shots,match-vfx,ui-icons,goal-net-states}.png`. Üretim: ImageGen; çalışma zamanı için `tools/generated_art.py` yalnızca şeffaf kesim, ölçekleme ve katman hizalaması yapar.
+- Normal ve süper gollerde farklı ağ deformasyonu, sabit direk hizası ve normale dönüş; iki yön ve ön/arka katman korunur. Gol ekranı ağ tepkisinden sonra açılır.
+- 55 tanımlı özel şut koleksiyonu dört sayfada görselleriyle erişilebilir. Ekipman, kupa, kaptan, hava, enerji ve milli takım ikonları bağlandı.
+- Şut fiziği, kontrol düzeni, fiyatlar, oyuncular, kayıt ve ses sistemi korunmuştur. AAB hazırlanmadı.
+- Test: `python tools/validate_generated_art.py`, `CHROME=/path/to/chromium node tools/art-browser.cjs` (Playwright), `npm run prepare-assets && npm run hazirla`.

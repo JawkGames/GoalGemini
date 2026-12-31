@@ -10,7 +10,7 @@ fs.mkdirSync(ATLAS_DIR, { recursive: true });
 
 // Generate Phaser 4 JSON Hash metadata for our processed sprite sheets & asset manifest
 const manifest = {
-  version: '1.0.0',
+  version: '1.0.1',
   generatedAt: new Date().toISOString(),
   sheets: {
     turkey_outfield: { path: 'assets/animations/turkey_outfield.png', frameWidth: 256, frameHeight: 256, frames: 12 },

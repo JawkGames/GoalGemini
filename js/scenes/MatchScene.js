@@ -152,6 +152,7 @@ export class MatchScene extends Phaser.Scene {
     this.rightGoalBack.setTexture('goal_right_back');
     this.rightGoalFront.setTexture('goal_right_front');
     this.isGoalFreeze = false;
+    this.goalCameraSide = null;
   }
 
   buildHUD() {
@@ -171,7 +172,8 @@ export class MatchScene extends Phaser.Scene {
     }).setOrigin(0.5).setScrollFactor(0).setDepth(d + 1);
 
     // Weather badge
-    this.weatherText = this.add.text(960, 108, '☀ Güneşli', {
+    this.add.image(894, 109, 'icon_weather').setDisplaySize(27, 27).setScrollFactor(0).setDepth(d + 2);
+    this.weatherText = this.add.text(960, 108, 'Güneşli', {
       fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontStyle: '800',
       color: '#d8f0ff', backgroundColor: '#0c1c36', padding: { x: 10, y: 3 }
     }).setOrigin(0.5).setScrollFactor(0).setDepth(d + 1);
@@ -190,6 +192,7 @@ export class MatchScene extends Phaser.Scene {
     // Special Energy bar
     this.add.rectangle(278, 98, 264, 18, 0x1a2840).setScrollFactor(0).setDepth(d + 1);
     this.energyBar = this.add.rectangle(146, 98, 120, 16, 0xffaa22).setOrigin(0, 0.5).setScrollFactor(0).setDepth(d + 2);
+    this.add.image(159, 98, 'icon_special').setDisplaySize(24, 24).setScrollFactor(0).setDepth(d + 3);
     this.energyLabel = this.add.text(278, 98, 'ÖZEL ŞUT', {
       fontFamily: 'system-ui, sans-serif', fontSize: '13px', fontStyle: '900', color: '#ffffff'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(d + 3);
@@ -266,7 +269,9 @@ export class MatchScene extends Phaser.Scene {
     // 4. Smooth horizontal camera following ball & keeping captain in view
     const desiredCamX = (this.ball.x * 0.68 + this.captain.x * 0.32) - 960;
     const maxScrollX = GAME_CONFIG.pitch.worldWidth - 1920;
-    const targetScrollX = Math.max(0, Math.min(maxScrollX, desiredCamX));
+    const targetScrollX = this.isGoalFreeze && this.goalCameraSide
+      ? (this.goalCameraSide === 'right' ? maxScrollX : 0)
+      : Math.max(0, Math.min(maxScrollX, desiredCamX));
     this.cameras.main.scrollX += (targetScrollX - this.cameras.main.scrollX) * Math.min(1, dt * 6.5);
 
     // 5. Update HUD & Radar & Context Button Labels
@@ -437,7 +442,7 @@ export class MatchScene extends Phaser.Scene {
         const reachZ = pl.isGK ? 128 : 68;
         const d = Math.hypot(pl.x - this.ball.x, pl.y - this.ball.y);
         if (d <= reach && Math.abs(this.ball.z - pl.z) <= reachZ) {
-          // Goalkeeper facing a powerful/special shot!
+          // All collision branches use the same ball speed.
           const ballSpeed = Math.hypot(this.ball.vx, this.ball.vy);
           if (pl.isGK && ballSpeed > 420 && this.ball.lastTouchedBy && this.ball.lastTouchedBy.team !== pl.team) {
             const isSpec = Boolean(this.ball.specialShot);
@@ -498,14 +503,19 @@ export class MatchScene extends Phaser.Scene {
     Audio.play('goal');
     this.cameras.main.shake(320, 0.011);
 
-    // Animate split-layer goal net ripple!
-    if (scoringTeam === 'turkey') {
-      this.rightGoalBack.setTexture('goal_right_back_hit');
-      this.rightGoalFront.setTexture('goal_right_front_hit');
-    } else {
-      this.leftGoalBack.setTexture('goal_left_back_hit');
-      this.leftGoalFront.setTexture('goal_left_front_hit');
-    }
+    // Generated net frames are aligned on the physical goal line.
+    const side = scoringTeam === 'turkey' ? 'right' : 'left';
+    this.goalCameraSide = side;
+    const back = side === 'right' ? this.rightGoalBack : this.leftGoalBack;
+    const front = side === 'right' ? this.rightGoalFront : this.leftGoalFront;
+    const netFrame = (suffix) => {
+      back.setTexture(`goal_${side}_back${suffix}`);
+      front.setTexture(`goal_${side}_front${suffix}`);
+    };
+    netFrame(isSpecial ? '_super' : '_hit');
+    if (isSpecial) this.time.delayedCall(260, () => netFrame('_hit'));
+    // Let the impact read on the pitch before the celebration overlay covers it.
+    this.time.delayedCall(isSpecial ? 560 : 400, () => netFrame(''));
 
     if (scoringTeam === 'turkey') {
       this.scoreTR += 1;
@@ -516,7 +526,7 @@ export class MatchScene extends Phaser.Scene {
     }
 
     const scorer = this.ball.lastTouchedBy || (scoringTeam === 'turkey' ? this.captain : this.players[11]);
-    this.showGoalOverlay(scorer, scoringTeam, isSpecial);
+    this.time.delayedCall(isSpecial ? 760 : 560, () => this.showGoalOverlay(scorer, scoringTeam, isSpecial));
   }
 
   showGoalOverlay(scorer, scoringTeam, isSpecial) {
@@ -535,7 +545,8 @@ export class MatchScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#a8d4ff'
     }).setOrigin(0.5);
 
-    c.add([bg, card, port, headline, sub, skip]);
+    const emblem = this.add.image(1050, 392, isSpecial ? 'icon_special' : 'icon_trophy').setDisplaySize(64, 64);
+    c.add([bg, card, port, emblem, headline, sub, skip]);
 
     let done = false;
     const finish = () => {
@@ -580,6 +591,7 @@ export class MatchScene extends Phaser.Scene {
       color: '#ffe04d', stroke: '#06101f', strokeThickness: 8
     }).setOrigin(0.5));
 
+    c.add(this.add.image(960, 220, 'icon_trophy').setDisplaySize(86, 86));
     c.add(this.add.image(700, 445, 'flag_tr').setScale(1.0));
     c.add(this.add.image(1220, 445, 'flag_jp').setScale(1.0));
     c.add(this.add.text(960, 445, `${this.scoreTR}  -  ${this.scoreJP}`, {
@@ -640,8 +652,8 @@ export class MatchScene extends Phaser.Scene {
     this.scoreText.setText(`TR  ${this.scoreTR} - ${this.scoreJP}  JP`);
     this.timerText.setText(`${halfLbl} • ${mins}:${secs}`);
 
-    const wMap = { sunny: '☀ Güneşli', rain: '🌧 Yağmurlu', wind: '💨 Rüzgârlı', snow: '❄ Karlı', storm: '⚡ Fırtına' };
-    this.weatherText.setText(wMap[this.weather.current] || '☀ Güneşli');
+    const wMap = { sunny: 'Güneşli', rain: 'Yağmurlu', wind: 'Rüzgârlı', snow: 'Karlı', storm: 'Fırtına' };
+    this.weatherText.setText(wMap[this.weather.current] || 'Güneşli');
 
     // Captain meters
     this.staminaBar.width = Math.max(4, 264 * (this.captain.stamina / 100));

@@ -37,6 +37,12 @@ export class BootScene extends Phaser.Scene {
     this.load.image('goal_right_front', 'assets/goals/goal_right_front.png');
     this.load.image('goal_right_back_hit', 'assets/goals/goal_right_back_hit.png');
     this.load.image('goal_right_front_hit', 'assets/goals/goal_right_front_hit.png');
+    for (const side of ['left', 'right']) {
+      for (const layer of ['back', 'front']) {
+        const key = `goal_${side}_${layer}_super`;
+        this.load.image(key, `assets/goals/${key}.png`);
+      }
+    }
 
     this.load.image('ball_classic', 'assets/balls/ball_classic.png');
     this.load.image('ball_gold', 'assets/balls/ball_gold.png');
@@ -67,9 +73,13 @@ export class BootScene extends Phaser.Scene {
     this.load.image('flag_tr', 'assets/icons/flag_tr.png');
     this.load.image('flag_jp', 'assets/icons/flag_jp.png');
     this.load.image('icon_coin', 'assets/icons/icon_coin.png');
+    for (const name of ['trophy', 'energy', 'special', 'cleat', 'captain', 'weather']) {
+      this.load.image(`icon_${name}`, `assets/icons/icon_${name}.png`);
+    }
 
     // Special VFX
     this.load.image('vfx_fire', 'assets/effects/vfx_fire.png');
+    this.load.image('vfx_meteor', 'assets/effects/vfx_meteor.png');
     this.load.image('vfx_ice', 'assets/effects/vfx_ice.png');
     this.load.image('vfx_lightning', 'assets/effects/vfx_lightning.png');
     this.load.image('vfx_sakura', 'assets/effects/vfx_sakura.png');

@@ -9,3 +9,5 @@
 
 ## Ses Varlıkları
 - Oyun içi ses efektleri ve dinamik maç müzikleri bu proje için özgün olarak sentezlenmiş / üretilmiş (CC0 / proje içi telifsiz) varlıklardır.
+
+- v1.0.1: `art/generated/` klasöründeki dört kaynak PNG, proje için ImageGen ile üretildi. Şut, efekt, ikon ve kale ağları özgün oyun varlıklarıdır; kesimler gerçek alfa kanalını korur.
