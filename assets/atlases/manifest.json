@@ -1,0 +1,60 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-31T07:13:57.963Z",
+  "sheets": {
+    "turkey_outfield": {
+      "path": "assets/animations/turkey_outfield.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 12
+    },
+    "japan_outfield": {
+      "path": "assets/animations/japan_outfield.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 12
+    },
+    "turkey_gk": {
+      "path": "assets/animations/turkey_gk.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8
+    },
+    "japan_gk": {
+      "path": "assets/animations/japan_gk.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8
+    }
+  },
+  "portraits": {
+    "turkey": [
+      "assets/portraits/tr_01.png",
+      "assets/portraits/tr_02.png",
+      "assets/portraits/tr_03.png",
+      "assets/portraits/tr_04.png",
+      "assets/portraits/tr_05.png",
+      "assets/portraits/tr_06.png",
+      "assets/portraits/tr_07.png",
+      "assets/portraits/tr_08.png",
+      "assets/portraits/tr_09.png",
+      "assets/portraits/tr_10.png",
+      "assets/portraits/tr_11.png",
+      "assets/portraits/tr_12.png"
+    ],
+    "japan": [
+      "assets/portraits/jp_01.png",
+      "assets/portraits/jp_02.png",
+      "assets/portraits/jp_03.png",
+      "assets/portraits/jp_04.png",
+      "assets/portraits/jp_05.png",
+      "assets/portraits/jp_06.png",
+      "assets/portraits/jp_07.png",
+      "assets/portraits/jp_08.png",
+      "assets/portraits/jp_09.png",
+      "assets/portraits/jp_10.png",
+      "assets/portraits/jp_11.png",
+      "assets/portraits/jp_12.png"
+    ]
+  }
+}

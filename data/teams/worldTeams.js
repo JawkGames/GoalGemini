@@ -1,0 +1,41 @@
+export const WORLD_TEAMS = [
+  { id: 'turkey', name: 'Türkiye', code: 'TR', signature: 'Kızıl Hilal', style: 'Mücadele ve takım uyumu', flagKey: 'flag_tr', unlocked: true, stage1Ready: true, mapPos: { x: 0.56, y: 0.37 }, primaryColor: 0xe21f2d },
+  { id: 'japan', name: 'Japonya', code: 'JP', signature: 'Sakura Fırtınası', style: 'Kombinasyonlar', flagKey: 'flag_jp', unlocked: true, stage1Ready: true, mapPos: { x: 0.84, y: 0.39 }, primaryColor: 0x1e56d6 },
+  { id: 'brazil', name: 'Brezilya', code: 'BR', signature: 'Samba Kasırgası', style: 'Akrobasi ve çalım', mapPos: { x: 0.33, y: 0.67 }, primaryColor: 0xffcc00 },
+  { id: 'argentina', name: 'Arjantin', code: 'AR', signature: 'Güneş Fırtınası', style: 'Teknik ve yaratıcılık', mapPos: { x: 0.30, y: 0.80 }, primaryColor: 0x55bbff },
+  { id: 'germany', name: 'Almanya', code: 'DE', signature: 'Çelik Roket', style: 'Güç ve disiplin', mapPos: { x: 0.50, y: 0.29 }, primaryColor: 0xeeeeee },
+  { id: 'italy', name: 'İtalya', code: 'IT', signature: 'Roma Kalkanı', style: 'Savunma', mapPos: { x: 0.51, y: 0.36 }, primaryColor: 0x1a66dd },
+  { id: 'france', name: 'Fransa', code: 'FR', signature: 'Mavi Meteor', style: 'Atletizm', mapPos: { x: 0.47, y: 0.32 }, primaryColor: 0x153899 },
+  { id: 'england', name: 'İngiltere', code: 'EN', signature: 'Aslan Kükremesi', style: 'Fiziksel mücadele', mapPos: { x: 0.45, y: 0.28 }, primaryColor: 0xffffff },
+  { id: 'spain', name: 'İspanya', code: 'ES', signature: 'Boğa Hücumu', style: 'Seri paslaşma', mapPos: { x: 0.45, y: 0.37 }, primaryColor: 0xcc1122 },
+  { id: 'portugal', name: 'Portekiz', code: 'PT', signature: 'Atlantik Füzesi', style: 'Hava topları', mapPos: { x: 0.43, y: 0.37 }, primaryColor: 0xaa1122 },
+  { id: 'netherlands', name: 'Hollanda', code: 'NL', signature: 'Turuncu Hortum', style: 'Pozisyon değişimi', mapPos: { x: 0.48, y: 0.28 }, primaryColor: 0xff6600 },
+  { id: 'south_korea', name: 'Güney Kore', code: 'KR', signature: 'Kaplan Şimşeği', style: 'Hız ve pres', mapPos: { x: 0.80, y: 0.38 }, primaryColor: 0xee2233 },
+  { id: 'china', name: 'Çin', code: 'CN', signature: 'Kızıl Ejderha', style: 'Akrobasi', mapPos: { x: 0.75, y: 0.38 }, primaryColor: 0xdd2222 },
+  { id: 'thailand', name: 'Tayland', code: 'TH', signature: 'Sekiz Darbe', style: 'Dövüş hareketleri', mapPos: { x: 0.74, y: 0.50 }, primaryColor: 0x2244aa },
+  { id: 'mongolia', name: 'Moğolistan', code: 'MN', signature: 'Bozkır Sarsıntısı', style: 'Dayanıklılık', mapPos: { x: 0.73, y: 0.31 }, primaryColor: 0xbb3322 },
+  { id: 'mexico', name: 'Meksika', code: 'MX', signature: 'Güneş Maskesi', style: 'Fiziksel mücadele', mapPos: { x: 0.19, y: 0.46 }, primaryColor: 0x118844 },
+  { id: 'usa', name: 'ABD', code: 'US', signature: 'Kartal Dalışı', style: 'Hız ve güç', mapPos: { x: 0.20, y: 0.36 }, primaryColor: 0x224488 },
+  { id: 'canada', name: 'Kanada', code: 'CA', signature: 'Buzul Çarpması', style: 'Soğuk hava', mapPos: { x: 0.22, y: 0.24 }, primaryColor: 0xdd2233 },
+  { id: 'russia', name: 'Rusya', code: 'RU', signature: 'Sibirya Tipisi', style: 'Sert savunma', mapPos: { x: 0.66, y: 0.22 }, primaryColor: 0xcc2222 },
+  { id: 'sweden', name: 'İsveç', code: 'SE', signature: 'Kuzey Işıkları', style: 'Hava hâkimiyeti', mapPos: { x: 0.52, y: 0.20 }, primaryColor: 0xffdd22 },
+  { id: 'norway', name: 'Norveç', code: 'NO', signature: 'Fiyort Çekici', style: 'Güçlü vuruşlar', mapPos: { x: 0.49, y: 0.19 }, primaryColor: 0xdd2233 },
+  { id: 'nigeria', name: 'Nijerya', code: 'NG', signature: 'Yeşil Şimşek', style: 'Ani hızlanma', mapPos: { x: 0.49, y: 0.54 }, primaryColor: 0x119944 },
+  { id: 'cameroon', name: 'Kamerun', code: 'CM', signature: 'Orman Kükremesi', style: 'Bireysel yetenek', mapPos: { x: 0.51, y: 0.57 }, primaryColor: 0x118833 },
+  { id: 'senegal', name: 'Senegal', code: 'SN', signature: 'Altın Dalga', style: 'Takım çalışması', mapPos: { x: 0.42, y: 0.51 }, primaryColor: 0x22aa44 },
+  { id: 'ghana', name: 'Gana', code: 'GH', signature: 'Kara Yıldız', style: 'Çeviklik', mapPos: { x: 0.46, y: 0.55 }, primaryColor: 0xeecc11 },
+  { id: 'morocco', name: 'Fas', code: 'MA', signature: 'Atlas Fırtınası', style: 'Kontra atak', mapPos: { x: 0.44, y: 0.42 }, primaryColor: 0xcc1122 },
+  { id: 'egypt', name: 'Mısır', code: 'EG', signature: 'Piramit İllüzyonu', style: 'Yanıltıcı hareketler', mapPos: { x: 0.55, y: 0.44 }, primaryColor: 0xcc2222 },
+  { id: 'saudi', name: 'Suudi Arabistan', code: 'SA', signature: 'Çöl Hortumu', style: 'Sıcak hava', mapPos: { x: 0.59, y: 0.46 }, primaryColor: 0x117733 },
+  { id: 'australia', name: 'Avustralya', code: 'AU', signature: 'Dev Sıçrayış', style: 'Zıplama', mapPos: { x: 0.83, y: 0.74 }, primaryColor: 0xffcc22 },
+  { id: 'croatia', name: 'Hırvatistan', code: 'HR', signature: 'Satranç Tuzağı', style: 'Taktik', mapPos: { x: 0.52, y: 0.34 }, primaryColor: 0xee2233 },
+  { id: 'uruguay', name: 'Uruguay', code: 'UY', signature: 'Gökyüzü Darbesi', style: 'Agresif savunma', mapPos: { x: 0.32, y: 0.78 }, primaryColor: 0x66ccff },
+  { id: 'colombia', name: 'Kolombiya', code: 'CO', signature: 'And Dağları', style: 'Ritmik hücum', mapPos: { x: 0.26, y: 0.57 }, primaryColor: 0xffdd22 }
+];
+
+export const SECRET_TEAMS = [
+  'Robotlar Takımı', 'Korsanlar Takımı', 'Vikingler Takımı', 'Ninjalar Takımı',
+  'Hayaletler Takımı', 'Buz Savaşçıları', 'Ateş Savaşçıları', 'Uzaylılar Takımı',
+  'Özgün Süper Kahramanlar', 'Hayvan Maskotları', 'Mitolojik Savaşçılar',
+  'Geleceğin Futbolcuları', 'Dünya Yıldızları Karması', 'Karanlık Türkiye', 'Efsanevi Şampiyonlar'
+];

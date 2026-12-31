@@ -1,0 +1,17 @@
+{
+  "appId": "com.jawkgames.goalgemini",
+  "appName": "GoalGemini",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0a1628",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#0a1628",
+    "contentInset": "never"
+  }
+}

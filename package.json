@@ -1,0 +1,20 @@
+{
+  "name": "goal-gemini",
+  "version": "1.0.0",
+  "description": "GoalGemini — Phaser 4 2.5D Mobil Arcade Futbol Oyunu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node tools/sprites.mjs && node tools/atlas.mjs",
+    "hazirla": "node scripts/hazirla.js",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
