@@ -35,8 +35,8 @@ export const TURKEY_PLAYERS = [
     id: 'tr_05', number: 5, name: 'EFE', role: 'MID', team: 'turkey',
     portrait: 'portrait_tr_05', sheet: 'turkey_outfield',
     bodyScale: { x: 0.94, y: 0.95 }, personality: 'cesur',
-    specialShot: 'ege_kasirgasi',
-    bio: 'Çevik, özgüvenli ve durmaksızın hareket eden orta saha.',
+    specialShot: 'balik_vurusu',
+    bio: 'Çevik, özgüvenli orta saha. Yay gibi zıplayan Balık Vuruşu ustası.',
     stats: { speed: 88, power: 76, shot: 82, pass: 86, dribble: 90, defense: 76, jump: 84, stamina: 92, reflex: 86, weight: 70 }
   },
   {
@@ -59,8 +59,8 @@ export const TURKEY_PLAYERS = [
     id: 'tr_08', number: 8, name: 'MERT', role: 'MID', team: 'turkey',
     portrait: 'portrait_tr_08', sheet: 'turkey_outfield',
     bodyScale: { x: 0.95, y: 0.96 }, personality: 'şakacı',
-    specialShot: 'ikiz_top',
-    bio: 'Komik, yaratıcı ve neşeli illüzyon ustası.',
+    specialShot: 'muz_sutu',
+    bio: 'Komik, yaratıcı orta saha. Havada durup başlayan Muz Vuruşu ustası.',
     stats: { speed: 84, power: 72, shot: 82, pass: 88, dribble: 92, defense: 70, jump: 82, stamina: 86, reflex: 84, weight: 70 }
   },
   {

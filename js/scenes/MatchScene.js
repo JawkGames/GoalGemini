@@ -38,11 +38,19 @@ export class MatchScene extends Phaser.Scene {
     // 2. Wide Lush 2.5D Turf Pitch
     this.turf = this.add.image(p.centerX, 660, 'turf_pro').setDisplaySize(p.worldWidth, 760).setDepth(-20);
 
-    // 3. Left & Right 2.5D Goals (3 net states: goal_0 normal, goal_1 ripple, goal_2 heavy stretch)
-    this.leftGoal = this.add.image(p.leftLine - 58, p.centerY + 12, 'goal_0')
-      .setOrigin(0.5, 0.72).setScale(1.08).setDepth(p.centerY + 80);
-    this.rightGoal = this.add.image(p.rightLine + 58, p.centerY + 12, 'goal_0')
-      .setOrigin(0.5, 0.72).setScale(1.08).setFlipX(true).setDepth(p.centerY + 80);
+    // 3. Exact-perspective 2.5D Split-Layer Left & Right Goals aligned flush to leftLine / rightLine
+    // Back layer sits behind players/ball inside the goal mouth; front layer sits in front of them!
+    const backDepth = p.centerY - p.goalDepthY * 0.5 - 2;
+    const frontDepth = p.centerY + p.goalDepthY * 0.5 + 24;
+    this.leftGoalBack = this.add.image(p.leftLine, p.centerY, 'goal_left_back')
+      .setOrigin(160 / 220, 290 / 440).setDepth(backDepth);
+    this.leftGoalFront = this.add.image(p.leftLine, p.centerY, 'goal_left_front')
+      .setOrigin(160 / 220, 290 / 440).setDepth(frontDepth);
+
+    this.rightGoalBack = this.add.image(p.rightLine, p.centerY, 'goal_right_back')
+      .setOrigin(60 / 220, 290 / 440).setDepth(backDepth);
+    this.rightGoalFront = this.add.image(p.rightLine, p.centerY, 'goal_right_front')
+      .setOrigin(60 / 220, 290 / 440).setDepth(frontDepth);
 
     // 4. Match state
     this.scoreTR = 0;
@@ -139,8 +147,10 @@ export class MatchScene extends Phaser.Scene {
     const p = GAME_CONFIG.pitch;
     this.positionTeamsForKickoff(Save.data.selectedFormation || '2-2-1');
     this.ball.reset(p.centerX, p.centerY, 100);
-    this.leftGoal.setTexture('goal_0');
-    this.rightGoal.setTexture('goal_0');
+    this.leftGoalBack.setTexture('goal_left_back');
+    this.leftGoalFront.setTexture('goal_left_front');
+    this.rightGoalBack.setTexture('goal_right_back');
+    this.rightGoalFront.setTexture('goal_right_front');
     this.isGoalFreeze = false;
   }
 
@@ -274,13 +284,16 @@ export class MatchScene extends Phaser.Scene {
 
       if (ev.type === 'AB') {
         if (hasBall) {
-          // Lift ball & jump together!
-          this.ball.owner = null;
-          this.ball.vz = 470;
-          this.ball.vx = cap.vx * 0.65 + cap.facingX * 140;
-          this.ball.vy = cap.vy * 0.5;
-          this.ball.pickupLockTimer = 0.25;
+          // Lift ball along captain's exact jump arc so pressing B in mid-air connects cleanly!
           cap.startJump();
+          this.ball.owner = null;
+          this.ball.x = cap.x + cap.facingX * 34;
+          this.ball.y = cap.y;
+          this.ball.z = Math.max(24, cap.z + 20);
+          this.ball.vz = cap.vz * 0.96;
+          this.ball.vx = cap.vx + cap.facingX * 45;
+          this.ball.vy = cap.vy * 0.85;
+          this.ball.pickupLockTimer = 0.34;
           Audio.play('kick');
         } else {
           cap.startJump();
@@ -296,12 +309,13 @@ export class MatchScene extends Phaser.Scene {
       } else if (ev.type === 'B_TAP' || ev.type === 'B_HOLD') {
         const dirX = Math.abs(inp.moveX) > 0.15 ? Math.sign(inp.moveX) : cap.facingX;
         const dirY = inp.moveY;
-        const nearLooseAirBall = !this.ball.owner && Math.hypot(this.ball.x - cap.x, this.ball.y - cap.y) < 120;
+        const isAirborne = cap.z > 14;
+        const nearLooseBall = !this.ball.owner && Math.hypot(this.ball.x - cap.x, this.ball.y - cap.y) < (isAirborne ? 155 : 115);
 
-        if (hasBall || (cap.z > 18 && nearLooseAirBall) || nearLooseAirBall) {
-          // Special shot when airborne at jump apex with enough energy, OR power-hold with full energy!
-          const canSpecial = cap.energy >= GAME_CONFIG.match.specialEnergyCost && (cap.z > 18 || ev.type === 'B_HOLD');
-          const powerShot = ev.type === 'B_HOLD';
+        if (hasBall || nearLooseBall) {
+          // Özel vuruş YALNIZCA önce zıplayıp havada B'ye basınca yapılır; normal yerden şutta yapılmaz!
+          const canSpecial = isAirborne && cap.energy >= GAME_CONFIG.match.specialEnergyCost;
+          const powerShot = !canSpecial && ev.type === 'B_HOLD';
           this.performShoot(cap, dirX, dirY, canSpecial, powerShot);
         } else if (teamHasBall) {
           this.ai.handleCaptainCommand('SHOOT', cap, this.players, this.ball);
@@ -319,9 +333,11 @@ export class MatchScene extends Phaser.Scene {
     }
 
     // Update contextual A/B labels
-    if (hasBall) {
-      const spReady = cap.energy >= GAME_CONFIG.match.specialEnergyCost;
-      this.inputMgr.setContextLabels(I18n.t('controls.pass'), spReady ? 'ÖZEL ŞUT' : I18n.t('controls.shoot'));
+    const spReady = cap.energy >= GAME_CONFIG.match.specialEnergyCost;
+    if (cap.z > 14 && spReady && (hasBall || Math.hypot(this.ball.x - cap.x, this.ball.y - cap.y) < 165)) {
+      this.inputMgr.setContextLabels('HAVA PAS', '⚡ ÖZEL!');
+    } else if (hasBall) {
+      this.inputMgr.setContextLabels(I18n.t('controls.pass'), I18n.t('controls.shoot'));
     } else if (teamHasBall) {
       this.inputMgr.setContextLabels(I18n.t('controls.callPass'), I18n.t('controls.callShoot'));
     } else if (enemyHasBall) {
@@ -482,9 +498,14 @@ export class MatchScene extends Phaser.Scene {
     Audio.play('goal');
     this.cameras.main.shake(320, 0.011);
 
-    // Animate goal net ripple!
-    const net = scoringTeam === 'turkey' ? this.rightGoal : this.leftGoal;
-    net.setTexture(isSpecial ? 'goal_2' : 'goal_1');
+    // Animate split-layer goal net ripple!
+    if (scoringTeam === 'turkey') {
+      this.rightGoalBack.setTexture('goal_right_back_hit');
+      this.rightGoalFront.setTexture('goal_right_front_hit');
+    } else {
+      this.leftGoalBack.setTexture('goal_left_back_hit');
+      this.leftGoalFront.setTexture('goal_left_front_hit');
+    }
 
     if (scoringTeam === 'turkey') {
       this.scoreTR += 1;
@@ -627,7 +648,7 @@ export class MatchScene extends Phaser.Scene {
     this.energyBar.width = Math.max(4, 264 * (this.captain.energy / 100));
     const ready = this.captain.energy >= GAME_CONFIG.match.specialEnergyCost;
     this.energyBar.setFillStyle(ready ? 0xff4433 : 0xffaa22);
-    this.energyLabel.setText(ready ? '⚡ ÖZEL ŞUT HAZIR!' : 'ÖZEL ENERJİ');
+    this.energyLabel.setText(ready ? (this.captain.z > 14 ? '⚡ ŞİMDİ B: ÖZEL ŞUT!' : '⚡ ZIPLA (A+B) → HAVADA B!') : 'ÖZEL ENERJİ');
 
     // Update compact pitch radar
     const p = GAME_CONFIG.pitch;

@@ -28,13 +28,24 @@ export class BootScene extends Phaser.Scene {
       this.load.image(`portrait_jp_${idx}`, `assets/portraits/jp_${idx}.png`);
     }
 
-    // Goals & Balls
-    this.load.image('goal_0', 'assets/goals/goal_0.png');
-    this.load.image('goal_1', 'assets/goals/goal_1.png');
-    this.load.image('goal_2', 'assets/goals/goal_2.png');
+    // Exact-perspective 2.5D split-layer Goals & Balls
+    this.load.image('goal_left_back', 'assets/goals/goal_left_back.png');
+    this.load.image('goal_left_front', 'assets/goals/goal_left_front.png');
+    this.load.image('goal_left_back_hit', 'assets/goals/goal_left_back_hit.png');
+    this.load.image('goal_left_front_hit', 'assets/goals/goal_left_front_hit.png');
+    this.load.image('goal_right_back', 'assets/goals/goal_right_back.png');
+    this.load.image('goal_right_front', 'assets/goals/goal_right_front.png');
+    this.load.image('goal_right_back_hit', 'assets/goals/goal_right_back_hit.png');
+    this.load.image('goal_right_front_hit', 'assets/goals/goal_right_front_hit.png');
+
     this.load.image('ball_classic', 'assets/balls/ball_classic.png');
     this.load.image('ball_gold', 'assets/balls/ball_gold.png');
     this.load.image('ball_fire', 'assets/balls/ball_fire.png');
+
+    // 13 Goal-3 style transformed special shot projectiles
+    for (const sp of ['crescent', 'fish', 'banana', 'lightning', 'meteor', 'tornado', 'hourglass', 'rocket', 'wolf', 'rainbow', 'eagle', 'anvil', 'sakura']) {
+      this.load.image(`special_${sp}`, `assets/balls/special_${sp}.png`);
+    }
 
     // UI Controls & Buttons
     this.load.image('btn_green', 'assets/ui/btn_green.png');

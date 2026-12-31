@@ -5,6 +5,7 @@ import { Audio } from '../audio.js';
 export class Ball25D {
   constructor(scene, ballKey = 'ball_classic') {
     this.scene = scene;
+    this.defaultBallKey = ballKey;
     const p = GAME_CONFIG.pitch;
 
     this.x = p.centerX;
@@ -21,6 +22,8 @@ export class Ball25D {
     this.pickupLockTimer = 0;
     this.specialShot = null;
     this.specialTimer = 0;
+    this.savedVx = 0;
+    this.savedVy = 0;
     this.specialClones = [];
     this.isLive = true;
 
@@ -33,9 +36,10 @@ export class Ball25D {
     this.vfxSprite.setVisible(false);
     this.vfxSprite.setBlendMode(Phaser.BlendModes.ADD);
 
-    // Main 2D ball sprite
+    // Main 2D ball sprite (transforms into special_* sprite during special shots!)
     this.sprite = scene.add.image(this.x, this.y, ballKey).setOrigin(0.5, 0.5);
     this.baseScale = 0.38;
+    this.specialScale = 0.58;
     this.sprite.setScale(this.baseScale);
 
     // Clone sprites for Twin / Triple Illusion shots
@@ -67,9 +71,14 @@ export class Ball25D {
     this.specialShot = null;
     this.specialTimer = 0;
     this.vfxSprite.setVisible(false);
+    this.sprite.setTexture(this.defaultBallKey);
     this.sprite.setAlpha(1);
+    this.sprite.setFlipX(false);
     this.sprite.setScale(this.baseScale);
-    for (const c of this.specialClones) c.setVisible(false);
+    for (const c of this.specialClones) {
+      c.setTexture(this.defaultBallKey);
+      c.setVisible(false);
+    }
   }
 
   kick(vx, vy, vz, kicker, specialShotDef = null) {
@@ -80,17 +89,28 @@ export class Ball25D {
     this.vy = vy;
     this.vz = vz;
     this.spinY = 0;
+    this.savedVx = vx;
+    this.savedVy = vy;
 
     if (specialShotDef) {
-      this.specialShot = specialShotDef;
+      this.specialShot = { ...specialShotDef, _stalled: false, _stallDone: false, _zipCount: 0 };
       this.specialTimer = 0;
+
+      // Transform ball into Goal-3 special projectile sprite (NEVER normal ball!)
+      const projKey = specialShotDef.ballSprite || 'special_crescent';
+      this.sprite.setTexture(projKey);
+      this.sprite.setScale(this.specialScale);
+
       this.vfxSprite.setTexture(specialShotDef.vfx || 'vfx_fire');
       this.vfxSprite.setVisible(true);
       this.vfxSprite.setTint(specialShotDef.color || 0xffffff);
+
       if (specialShotDef.lobZ) this.vz = Math.max(this.vz, specialShotDef.lobZ);
       if (specialShotDef.curveY) this.spinY = specialShotDef.curveY * (vx >= 0 ? 1 : -1);
       if (specialShotDef.clones) {
         for (let i = 0; i < this.specialClones.length; i++) {
+          this.specialClones[i].setTexture(projKey);
+          this.specialClones[i].setScale(this.specialScale * 0.85);
           this.specialClones[i].setVisible(i < specialShotDef.clones);
         }
       }
@@ -121,54 +141,99 @@ export class Ball25D {
       this.vx = this.owner.vx;
       this.vy = this.owner.vy;
       this.vz = 0;
-      this.clearSpecial();
+      if (this.specialShot) this.clearSpecial();
     } else {
-      // Special shot physics modifiers
       let grav = phys.gravityZ;
+      let skipMove = false;
+
       if (this.specialShot) {
         this.specialTimer += dt;
         const ss = this.specialShot;
+
+        // 1. Balık Vuruşu (Fish Arc): springs up and down like a leaping fish in arcs!
+        if (ss.fishArc) {
+          grav = 0;
+          this.z = 22 + Math.abs(Math.sin(this.specialTimer * 9.5)) * 128;
+          this.vz = Math.cos(this.specialTimer * 9.5) * 320;
+        }
+
+        // 2. Muz Vuruşu / Zaman Kırılması (Stall-then-Curve): stops mid-air, spins, then blasts with curve!
+        if (ss.stallThenCurve) {
+          if (this.specialTimer > 0.16 && this.specialTimer < 0.56) {
+            skipMove = true;
+            this.z = Math.max(55, this.z);
+            this.sprite.rotation += dt * 22;
+          } else if (this.specialTimer >= 0.56 && !ss._stallDone) {
+            ss._stallDone = true;
+            this.vx = this.savedVx * 1.28;
+            this.vy = this.savedVy + (ss.curveY ? -Math.sign(this.spinY || 1) * 180 : 0);
+            Audio.play('special_shot');
+          }
+        }
+
+        // 3. Şimşek Vuruşu (Lightning Blink-Zip): vanishes & teleports forward in electric bursts!
+        if (ss.lightningBlinkZip) {
+          grav *= 0.35;
+          const phase = Math.floor(this.specialTimer / 0.18);
+          const inPhase = (this.specialTimer % 0.18) / 0.18;
+          if (inPhase < 0.36) {
+            this.sprite.setAlpha(0.08);
+            this.vfxSprite.setAlpha(0.15);
+          } else {
+            this.sprite.setAlpha(1);
+            this.vfxSprite.setAlpha(1);
+          }
+          if (phase > ss._zipCount && phase <= 4) {
+            ss._zipCount = phase;
+            this.x += Math.sign(this.vx || 1) * 155;
+            this.y += (phase % 2 === 0 ? -42 : 42);
+            Audio.play('power_kick');
+          }
+        }
+
         if (ss.gravityMult) grav *= ss.gravityMult;
-        if (ss.accelX) this.vx += Math.sign(this.vx || 1) * ss.accelX * dt;
-        if (ss.waveAmp && ss.waveFreq) {
+        if (ss.accelX && !skipMove) this.vx += Math.sign(this.vx || 1) * ss.accelX * dt;
+        if (ss.waveAmp && ss.waveFreq && !skipMove) {
           this.vy += Math.cos(this.specialTimer * ss.waveFreq) * ss.waveAmp * 4.5 * dt;
         }
-        if (ss.curveY) {
-          this.vy += this.spinY * dt * 1.4;
+        if (ss.curveY && !skipMove) {
+          this.vy += this.spinY * dt * 1.55;
         }
-        if (ss.diveAtGoal && this.specialTimer > 0.45 && this.z > 40) {
-          this.vz -= 2200 * dt;
+        if (ss.diveAtGoal && this.specialTimer > 0.42 && this.z > 30) {
+          this.vz -= 2400 * dt;
         }
         if (ss.blinkInvisible) {
-          this.sprite.setAlpha(Math.sin(this.specialTimer * 22) > 0 ? 0.95 : 0.16);
+          this.sprite.setAlpha(Math.sin(this.specialTimer * 22) > 0 ? 0.95 : 0.14);
         }
         if (ss.growScale) {
           const g = 1 + Math.min(1, this.specialTimer * 1.2) * (ss.growScale - 1);
-          this.sprite.setScale(this.baseScale * g);
+          this.sprite.setScale(this.specialScale * g);
         } else if (ss.shrinkScale) {
-          this.sprite.setScale(this.baseScale * ss.shrinkScale);
+          this.sprite.setScale(this.specialScale * ss.shrinkScale);
         }
         if (ss.teleportMid && this.specialTimer > 0.35 && !ss._teleported) {
           ss._teleported = true;
           this.x += Math.sign(this.vx || 1) * 260;
           this.y += (Math.random() - 0.5) * 140;
         }
-        // Clear special if slowed down
-        if (Math.hypot(this.vx, this.vy) < 160 && this.specialTimer > 0.6) {
+
+        if (!skipMove && Math.hypot(this.vx, this.vy) < 150 && this.specialTimer > 0.9) {
           this.clearSpecial();
         }
       }
 
-      // Wind affects airborne ball
-      if (this.z > 10) {
-        this.vx += windX * dt;
-        this.vy += windY * dt;
+      if (!skipMove) {
+        if (this.z > 10) {
+          this.vx += windX * dt;
+          this.vy += windY * dt;
+        }
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        if (!(this.specialShot && this.specialShot.fishArc)) {
+          this.z += this.vz * dt;
+          this.vz -= grav * dt;
+        }
       }
-
-      this.x += this.vx * dt;
-      this.y += this.vy * dt;
-      this.z += this.vz * dt;
-      this.vz -= grav * dt;
 
       // Ground bounce
       if (this.z <= 0) {
@@ -183,7 +248,7 @@ export class Ball25D {
         const f = Math.pow(friction, dt * 60);
         this.vx *= f;
         this.vy *= f;
-      } else {
+      } else if (!skipMove) {
         const drag = Math.pow(phys.ballAirDrag, dt * 60);
         this.vx *= drag;
         this.vy *= drag;
@@ -206,17 +271,14 @@ export class Ball25D {
         const postTopY = p.centerY - p.goalDepthY * 0.5;
         const postBotY = p.centerY + p.goalDepthY * 0.5;
 
-        // Check left goal (Japan scores on Turkey)
         if (this.x <= p.leftLine) {
           if (inMouthY && this.z <= p.goalHeightZ) {
-            // Check post graze
             if (Math.abs(this.y - postTopY) < 16 || Math.abs(this.y - postBotY) < 16) {
               this.x = p.leftLine + 10;
               this.vx = Math.abs(this.vx) * 0.78;
               this.vy += (this.y < p.centerY ? -140 : 140);
               Audio.play('post');
             } else if (this.z > p.goalHeightZ - 14 && this.z <= p.goalHeightZ + 12) {
-              // Crossbar hit!
               this.x = p.leftLine + 10;
               this.vx = Math.abs(this.vx) * 0.72;
               this.vz = Math.abs(this.vz) * 0.6 + 180;
@@ -232,7 +294,6 @@ export class Ball25D {
           }
         }
 
-        // Check right goal (Turkey scores on Japan)
         if (this.x >= p.rightLine) {
           if (inMouthY && this.z <= p.goalHeightZ) {
             if (Math.abs(this.y - postTopY) < 16 || Math.abs(this.y - postBotY) < 16) {
@@ -266,8 +327,16 @@ export class Ball25D {
     this.sprite.setPosition(proj.sx, proj.sy);
     this.sprite.setDepth(proj.depth + 6);
 
-    const speed = Math.hypot(this.vx, this.vy);
-    this.sprite.rotation += (this.vx >= 0 ? 1 : -1) * speed * dt * 0.015;
+    if (this.specialShot && this.specialShot.directionalSprite) {
+      // Orient directional projectiles (fish, rocket, eagle, wolf, crescent, lightning) toward velocity!
+      this.sprite.setFlipX(this.vx < 0);
+      const pitchAng = Math.atan2(-this.vz * 0.35 + this.vy * 0.35, Math.abs(this.vx) + 120);
+      this.sprite.rotation = (this.vx < 0 ? -1 : 1) * Math.max(-0.55, Math.min(0.55, pitchAng));
+    } else {
+      this.sprite.setFlipX(false);
+      const speed = Math.hypot(this.vx, this.vy);
+      this.sprite.rotation += (this.vx >= 0 ? 1 : -1) * speed * dt * 0.016;
+    }
 
     // Shadow shrinks and fades as ball rises in Z
     const zRatio = Math.max(0.28, 1 - this.z / 420);
@@ -284,7 +353,6 @@ export class Ball25D {
       this.vfxSprite.setScale(pulse * proj.scale);
     }
 
-    // Clone positions for illusion shots
     for (let i = 0; i < this.specialClones.length; i++) {
       const c = this.specialClones[i];
       if (!c.visible) continue;

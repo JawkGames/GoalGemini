@@ -65,8 +65,12 @@ export class TeamAI {
 
       if (cd <= 0) {
         if (distToGoal < 780) {
-          // Shoot! Use special shot if enough energy
+          // Shoot! AI jumps first before launching Japan's Sakura Fırtınası special shot
           const useSpecial = player.energy >= GAME_CONFIG.match.specialEnergyCost && Math.random() < 0.55;
+          if (useSpecial && player.z <= 4) {
+            player.startJump();
+            player.z = 36; // launch from mid-air
+          }
           this.scene.performShoot(player, attackDir, (p.centerY + (Math.random() - 0.5) * 160 - player.y) * 0.002, useSpecial);
           this.aiDecisionCooldown.set(player.id, 0.9);
           return;
